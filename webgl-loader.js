@@ -1,45 +1,34 @@
-// webgl-loader.js - Handles canvas graphics initialization and loading sequence
+// client.js - Handles the render loop and WebGL animations
 
-class WebGLLoader {
-    constructor(canvasId) {
-        this.canvas = document.getElementById(canvasId);
-        this.gl = this.canvas.getContext('webgl2') || this.canvas.getContext('webgl');
-        
-        if (!this.gl) {
-            alert("WebGL is not supported on this browser or device.");
+window.addEventListener('DOMContentLoaded', () => {
+    // Wait a brief moment for webgl-loader to initialize the canvas
+    setTimeout(() => {
+        if (!window.mcLoader || !window.mcLoader.gl) {
+            console.error("WebGL context not found!");
             return;
         }
 
-        this.initCanvasSize();
-        this.bindEvents();
-    }
+        const gl = window.mcLoader.gl;
+        let hueTimer = 0;
 
-    initCanvasSize() {
-        // Match canvas resolution to screen size dynamically
-        this.canvas.width = window.innerWidth;
-        this.canvas.height = window.innerHeight;
-        this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-    }
+        // Render loop function that runs frame-by-frame
+        function renderLoop() {
+            hueTimer += 0.01;
+            
+            // Create a slow, shifting retro color effect
+            const red = Math.sin(hueTimer) * 0.1 + 0.1;
+            const green = Math.cos(hueTimer * 0.7) * 0.1 + 0.1;
+            const blue = 0.15; // Keeps it dark and moody
 
-    bindEvents() {
-        // Keep canvas scaled correctly if the window changes size
-        window.addEventListener('resize', () => {
-            this.initCanvasSize();
-        });
-    }
+            gl.clearColor(red, green, blue, 1.0);
+            gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    // Renders a simple retro loading screen clear color while assets load
-    showLoadingScreen() {
-        const gl = this.gl;
-        gl.clearColor(0.1, 0.1, 0.1, 1.0); // Dark gray retro background
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        
-        console.log("WebGL viewport initialized and cleared.");
-    }
-}
+            // Keep the loop going
+            requestAnimationFrame(renderLoop);
+        }
 
-// Automatically initialize when the script loads
-window.addEventListener('DOMContentLoaded', () => {
-    window.mcLoader = new WebGLLoader('webgl-canvas');
-    window.mcLoader.showLoadingScreen();
+        // Start the animation loop
+        renderLoop();
+        console.log("Render loop started successfully.");
+    }, 200);
 });
